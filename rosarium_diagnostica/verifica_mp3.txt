@@ -1,0 +1,19 @@
+ROSARIUM - VERIFICA FILE AUDIO
+Data: 2026-07-22 12:54:46
+
+[MANCANTE] app\src\main\assets\audio\comastri_gioiosi.mp3
+[OK]      app\src\main\assets\audio\comastri_dolorosi.mp3
+          Dimensione: 28.99 MB
+[OK]      app\src\main\assets\audio\comastri_gloriosi.mp3
+          Dimensione: 27.16 MB
+[OK]      app\src\main\assets\audio\comastri_luminosi.mp3
+          Dimensione: 28.03 MB
+
+ALTRI FILE MP3 PRESENTI NELLA CARTELLA AUDIO
+- comastri_dolorosi.mp3 (28.99 MB)
+- comastri_gaudiosi.mp3 (30.72 MB)
+- comastri_gloriosi.mp3 (27.16 MB)
+- comastri_luminosi.mp3 (28.03 MB)
+
+FILE SORGENTE NON TROVATI
+Nessuno.

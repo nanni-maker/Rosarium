@@ -13,13 +13,19 @@ import java.time.LocalDate
 
 class MainViewModel : ViewModel() {
 
-    var packs by mutableStateOf(RosaryRepository.defaultPacks())
+    var packs by mutableStateOf(
+        RosaryRepository.normalizePacks(
+            RosaryRepository.defaultPacks()
+        )
+    )
         private set
 
     var activePack by mutableStateOf(packs.first())
         private set
 
-    var currentCrown by mutableStateOf(RosaryCalendar.crownForDate(LocalDate.now()))
+    var currentCrown by mutableStateOf(
+        RosaryCalendar.crownForDate(LocalDate.now())
+    )
         private set
 
     init {
@@ -27,24 +33,31 @@ class MainViewModel : ViewModel() {
     }
 
     val currentCrownSet: CrownSet
-        get() = activePack.crowns.first { it.type == currentCrown }
+        get() = activePack.crowns.first { crown ->
+            crown.type == currentCrown
+        }
 
     fun loadPersistedState(
         storedPacks: List<RosaryPack>,
         storedActivePackId: String?
     ) {
         if (storedPacks.isNotEmpty()) {
-            packs = storedPacks
-            activePack = storedPacks.first()
-            syncGatewayPacks()
+            packs = RosaryRepository.normalizePacks(storedPacks)
+            activePack = packs.first()
+        } else {
+            packs = RosaryRepository.normalizePacks(
+                RosaryRepository.defaultPacks()
+            )
+            activePack = packs.first()
         }
 
         if (!storedActivePackId.isNullOrBlank()) {
             selectPack(storedActivePackId)
-        } else if (packs.isNotEmpty()) {
+        } else {
             activePack = packs.first()
         }
 
+        syncGatewayPacks()
         syncCurrentCrownToToday()
     }
 
@@ -61,16 +74,26 @@ class MainViewModel : ViewModel() {
     }
 
     fun selectPack(packId: String) {
-        val selected = packs.firstOrNull { it.id == packId } ?: return
+        val selected = packs.firstOrNull { pack ->
+            pack.id == packId
+        } ?: return
+
         activePack = selected
     }
 
     fun addPack(name: String): RosaryPack {
         val newPack = RosaryRepository.createUserPack(name)
-        packs = packs + newPack
-        activePack = newPack
+
+        packs = RosaryRepository.normalizePacks(
+            packs + newPack
+        )
+
+        activePack = packs.first { pack ->
+            pack.id == newPack.id
+        }
+
         syncGatewayPacks()
-        return newPack
+        return activePack
     }
 
     fun updatePackMetadata(
@@ -94,7 +117,12 @@ class MainViewModel : ViewModel() {
             }
         }
 
-        activePack = packs.firstOrNull { it.id == activePack.id } ?: packs.first()
+        packs = RosaryRepository.normalizePacks(packs)
+
+        activePack = packs.firstOrNull { pack ->
+            pack.id == activePack.id
+        } ?: packs.first()
+
         syncGatewayPacks()
     }
 
@@ -107,41 +135,65 @@ class MainViewModel : ViewModel() {
     }
 
     fun canMovePackUp(pack: RosaryPack): Boolean {
-        val index = packs.indexOfFirst { it.id == pack.id }
+        val index = packs.indexOfFirst { item ->
+            item.id == pack.id
+        }
+
         return index > 0
     }
 
     fun canMovePackDown(pack: RosaryPack): Boolean {
-        val index = packs.indexOfFirst { it.id == pack.id }
+        val index = packs.indexOfFirst { item ->
+            item.id == pack.id
+        }
+
         return index in 0 until packs.lastIndex
     }
 
     fun movePackUp(packId: String): Boolean {
-        val index = packs.indexOfFirst { it.id == packId }
+        val index = packs.indexOfFirst { pack ->
+            pack.id == packId
+        }
+
         if (index <= 0) return false
 
-        val mutable = packs.toMutableList()
-        val temp = mutable[index - 1]
-        mutable[index - 1] = mutable[index]
-        mutable[index] = temp
-        packs = mutable.toList()
+        val mutablePacks = packs.toMutableList()
+        val previousPack = mutablePacks[index - 1]
 
-        activePack = packs.firstOrNull { it.id == activePack.id } ?: packs.first()
+        mutablePacks[index - 1] = mutablePacks[index]
+        mutablePacks[index] = previousPack
+
+        packs = mutablePacks.toList()
+
+        activePack = packs.firstOrNull { pack ->
+            pack.id == activePack.id
+        } ?: packs.first()
+
         syncGatewayPacks()
         return true
     }
 
     fun movePackDown(packId: String): Boolean {
-        val index = packs.indexOfFirst { it.id == packId }
-        if (index < 0 || index >= packs.lastIndex) return false
+        val index = packs.indexOfFirst { pack ->
+            pack.id == packId
+        }
 
-        val mutable = packs.toMutableList()
-        val temp = mutable[index + 1]
-        mutable[index + 1] = mutable[index]
-        mutable[index] = temp
-        packs = mutable.toList()
+        if (index < 0 || index >= packs.lastIndex) {
+            return false
+        }
 
-        activePack = packs.firstOrNull { it.id == activePack.id } ?: packs.first()
+        val mutablePacks = packs.toMutableList()
+        val nextPack = mutablePacks[index + 1]
+
+        mutablePacks[index + 1] = mutablePacks[index]
+        mutablePacks[index] = nextPack
+
+        packs = mutablePacks.toList()
+
+        activePack = packs.firstOrNull { pack ->
+            pack.id == activePack.id
+        } ?: packs.first()
+
         syncGatewayPacks()
         return true
     }
@@ -151,17 +203,25 @@ class MainViewModel : ViewModel() {
             return false
         }
 
-        val updated = packs.filterNot { it.id == packId }
-        if (updated.isEmpty() || updated.size == packs.size) {
+        val updatedPacks = packs.filterNot { pack ->
+            pack.id == packId
+        }
+
+        if (
+            updatedPacks.isEmpty() ||
+            updatedPacks.size == packs.size
+        ) {
             return false
         }
 
-        packs = updated
+        packs = updatedPacks
 
-        if (activePack.id == packId) {
-            activePack = packs.first()
+        activePack = if (activePack.id == packId) {
+            packs.first()
         } else {
-            activePack = packs.firstOrNull { it.id == activePack.id } ?: packs.first()
+            packs.firstOrNull { pack ->
+                pack.id == activePack.id
+            } ?: packs.first()
         }
 
         syncGatewayPacks()
@@ -173,8 +233,10 @@ class MainViewModel : ViewModel() {
     }
 
     fun firstMysteryDisplayName(): String {
-        val firstMystery = currentCrownSet.mysteries.firstOrNull()
-        return firstMystery?.title ?: ""
+        return currentCrownSet.mysteries
+            .firstOrNull()
+            ?.title
+            .orEmpty()
     }
 
     private fun syncGatewayPacks() {

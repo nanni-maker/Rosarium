@@ -1,0 +1,141 @@
+ROSARIUM - RIFERIMENTI ARCHITETTURALI
+Generato: 2026-07-22 14:05:40
+
+===== RosaryPlaybackService =====
+app\src\main\java\com\cambria\rosarium\player\RosaryPlaybackService.kt:22: class RosaryPlaybackService : Service() {
+app\src\main\java\com\cambria\rosarium\player\RosaryPlaybackService.kt:114: val toggleIntent = Intent(this, RosaryPlaybackService::class.java).apply {
+app\src\main\java\com\cambria\rosarium\player\RosaryPlaybackService.kt:125: val stopIntent = Intent(this, RosaryPlaybackService::class.java).apply {
+
+===== RosaryMediaLibraryService =====
+app\src\main\java\com\cambria\rosarium\MainActivity.kt:23: import com.cambria.rosarium.media.RosaryMediaLibraryService
+app\src\main\java\com\cambria\rosarium\MainActivity.kt:158: val intent = Intent(this, RosaryMediaLibraryService::class.java).apply {
+app\src\main\java\com\cambria\rosarium\MainActivity.kt:159: action = RosaryMediaLibraryService.ACTION_START
+app\src\main\java\com\cambria\rosarium\MainActivity.kt:170: val intent = Intent(this, RosaryMediaLibraryService::class.java).apply {
+app\src\main\java\com\cambria\rosarium\MainActivity.kt:171: action = RosaryMediaLibraryService.ACTION_STOP
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaLibraryService.kt:33: class RosaryMediaLibraryService : MediaLibraryService() {
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaLibraryService.kt:262: val stopIntent = Intent(this, RosaryMediaLibraryService::class.java).apply {
+
+===== PlayerController =====
+app\src\main\java\com\cambria\rosarium\MainActivity.kt:25: import com.cambria.rosarium.player.PlayerController
+app\src\main\java\com\cambria\rosarium\MainActivity.kt:46: PlayerController.initialize(applicationContext)
+app\src\main\java\com\cambria\rosarium\MainActivity.kt:55: val isPlaying by PlayerController.isPlaying.collectAsState()
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaLibraryService.kt:20: import com.cambria.rosarium.player.PlayerController
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaLibraryService.kt:180: PlayerController.initialize(applicationContext)
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaLibraryService.kt:185: PlayerController.requireExoPlayer(),
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaLibraryService.kt:201: PlayerController.stop()
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaLibraryService.kt:211: if (!PlayerController.currentIsPlaying()) {
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaLibraryService.kt:226: PlayerController.stop()
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaLibraryService.kt:233: PlayerController.isPlaying.collectLatest { isPlaying ->
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaLibraryService.kt:277: .setOngoing(PlayerController.currentIsPlaying())
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaLibraryService.kt:286: ?: PlayerController.currentCrown()?.title
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaLibraryService.kt:292: ?: PlayerController.currentCrown()?.audioTrack?.title
+app\src\main\java\com\cambria\rosarium\media\RosaryPlaybackGateway.kt:5: import com.cambria.rosarium.player.PlayerController
+app\src\main\java\com\cambria\rosarium\media\RosaryPlaybackGateway.kt:41: PlayerController.playOrPause(crown)
+app\src\main\java\com\cambria\rosarium\media\RosaryPlaybackGateway.kt:48: val currentCrown = PlayerController.currentCrown()
+app\src\main\java\com\cambria\rosarium\media\RosaryPlaybackGateway.kt:52: if (!PlayerController.currentIsPlaying()) {
+app\src\main\java\com\cambria\rosarium\media\RosaryPlaybackGateway.kt:53: PlayerController.playOrPause(targetCrown)
+app\src\main\java\com\cambria\rosarium\media\RosaryPlaybackGateway.kt:58: if (PlayerController.currentIsPlaying() && currentCrown != null) {
+app\src\main\java\com\cambria\rosarium\media\RosaryPlaybackGateway.kt:59: PlayerController.stop()
+app\src\main\java\com\cambria\rosarium\media\RosaryPlaybackGateway.kt:62: PlayerController.playOrPause(targetCrown)
+app\src\main\java\com\cambria\rosarium\media\RosaryPlaybackGateway.kt:68: PlayerController.toggleCurrent()
+app\src\main\java\com\cambria\rosarium\media\RosaryPlaybackGateway.kt:70: if (PlayerController.currentCrown() == null || !containsCurrentMedia()) {
+app\src\main\java\com\cambria\rosarium\media\RosaryPlaybackGateway.kt:76: PlayerController.pause()
+app\src\main\java\com\cambria\rosarium\media\RosaryPlaybackGateway.kt:80: PlayerController.stop()
+app\src\main\java\com\cambria\rosarium\media\RosaryPlaybackGateway.kt:92: val mediaId = currentMediaId ?: return PlayerController.currentCrown()
+app\src\main\java\com\cambria\rosarium\media\RosaryPlaybackGateway.kt:93: return catalog().findCrownByMediaId(mediaId) ?: PlayerController.currentCrown()
+app\src\main\java\com\cambria\rosarium\media\RosaryPlaybackGateway.kt:97: return PlayerController.currentIsPlaying()
+app\src\main\java\com\cambria\rosarium\player\PlayerController.kt:12: object PlayerController {
+app\src\main\java\com\cambria\rosarium\player\PlayerController.kt:55: checkNotNull(player) { "PlayerController not initialized" }
+app\src\main\java\com\cambria\rosarium\player\PlayerController.kt:113: checkNotNull(player) { "PlayerController not initialized" }
+app\src\main\java\com\cambria\rosarium\player\RosaryPlaybackService.kt:46: PlayerController.initialize(applicationContext)
+app\src\main\java\com\cambria\rosarium\player\RosaryPlaybackService.kt:91: mediaSession = MediaSession.Builder(this, PlayerController.requireExoPlayer())
+app\src\main\java\com\cambria\rosarium\player\RosaryPlaybackService.kt:98: PlayerController.isPlaying.collectLatest {
+app\src\main\java\com\cambria\rosarium\player\RosaryPlaybackService.kt:161: ?: PlayerController.currentCrown()?.title
+app\src\main\java\com\cambria\rosarium\player\RosaryPlaybackService.kt:167: ?: PlayerController.currentCrown()?.audioTrack?.title
+
+===== RosaryPlaybackGateway =====
+app\src\main\java\com\cambria\rosarium\MainActivity.kt:24: import com.cambria.rosarium.media.RosaryPlaybackGateway
+app\src\main\java\com\cambria\rosarium\MainActivity.kt:127: RosaryPlaybackGateway.playIfNotCurrent(mediaId)
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaLibraryService.kt:144: RosaryPlaybackGateway.clearCurrentMediaId()
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaLibraryService.kt:285: return RosaryPlaybackGateway.currentTitle()
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaLibraryService.kt:291: return RosaryPlaybackGateway.currentSubtitle()
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaLibraryService.kt:328: RosaryPlaybackGateway.setPacks(packs)
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaLibraryService.kt:334: RosaryPlaybackGateway.childrenOf(parentId).mapNotNull {
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaLibraryService.kt:343: RosaryPlaybackGateway.childrenOf(parentId).mapNotNull {
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaLibraryService.kt:369: RosaryPlaybackGateway.findPackByMediaId(mediaId)?.let { pack ->
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaLibraryService.kt:383: RosaryPlaybackGateway.findCrownEntryByMediaId(mediaId)?.let { entry ->
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaLibraryService.kt:485: RosaryPlaybackGateway.clearCurrentMediaId()
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaLibraryService.kt:490: RosaryPlaybackGateway.rememberCurrentMediaId(playlist[safeIndex].mediaId)
+app\src\main\java\com\cambria\rosarium\media\RosaryPlaybackGateway.kt:7: object RosaryPlaybackGateway {
+app\src\main\java\com\cambria\rosarium\player\PlayerController.kt:8: import com.cambria.rosarium.media.RosaryPlaybackGateway
+app\src\main\java\com\cambria\rosarium\player\PlayerController.kt:96: RosaryPlaybackGateway.clearCurrentMediaId()
+app\src\main\java\com\cambria\rosarium\player\PlayerController.kt:122: RosaryPlaybackGateway.clearCurrentMediaId()
+app\src\main\java\com\cambria\rosarium\player\PlayerController.kt:133: val crownFromGateway = RosaryPlaybackGateway.findCrownByMediaId(mediaId)
+app\src\main\java\com\cambria\rosarium\player\PlayerController.kt:136: RosaryPlaybackGateway.rememberCurrentMediaId(mediaId)
+app\src\main\java\com\cambria\rosarium\player\RosaryPlaybackService.kt:14: import com.cambria.rosarium.media.RosaryPlaybackGateway
+app\src\main\java\com\cambria\rosarium\player\RosaryPlaybackService.kt:60: RosaryPlaybackGateway.toggleCurrent()
+app\src\main\java\com\cambria\rosarium\player\RosaryPlaybackService.kt:65: RosaryPlaybackGateway.stop()
+app\src\main\java\com\cambria\rosarium\player\RosaryPlaybackService.kt:82: RosaryPlaybackGateway.stop()
+app\src\main\java\com\cambria\rosarium\player\RosaryPlaybackService.kt:112: val isPlaying = RosaryPlaybackGateway.currentIsPlaying()
+app\src\main\java\com\cambria\rosarium\player\RosaryPlaybackService.kt:160: return RosaryPlaybackGateway.currentTitle()
+app\src\main\java\com\cambria\rosarium\player\RosaryPlaybackService.kt:166: return RosaryPlaybackGateway.currentSubtitle()
+app\src\main\java\com\cambria\rosarium\viewmodel\MainViewModel.kt:10: import com.cambria.rosarium.media.RosaryPlaybackGateway
+app\src\main\java\com\cambria\rosarium\viewmodel\MainViewModel.kt:243: RosaryPlaybackGateway.setPacks(packs)
+
+===== RosaryMediaIds =====
+app\src\main\java\com\cambria\rosarium\MainActivity.kt:22: import com.cambria.rosarium.media.RosaryMediaIds
+app\src\main\java\com\cambria\rosarium\MainActivity.kt:113: val mediaId = RosaryMediaIds.crown(
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaCatalog.kt:10: fun rootId(): String = RosaryMediaIds.root()
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaCatalog.kt:13: mediaId = RosaryMediaIds.root(),
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaCatalog.kt:20: mediaId = RosaryMediaIds.pack(pack.id),
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaCatalog.kt:33: mediaId = RosaryMediaIds.crown(pack.id, crown.type),
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaCatalog.kt:44: RosaryMediaIds.isRoot(mediaId) -> packEntries()
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaCatalog.kt:45: RosaryMediaIds.isPack(mediaId) -> {
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaCatalog.kt:46: val packId = RosaryMediaIds.parsePackId(mediaId) ?: return emptyList()
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaCatalog.kt:54: val packId = RosaryMediaIds.parsePackId(mediaId) ?: return null
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaCatalog.kt:67: val ref = RosaryMediaIds.parseCrown(mediaId) ?: return null
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaCatalog.kt:80: RosaryMediaIds.isRoot(mediaId) -> true
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaCatalog.kt:81: RosaryMediaIds.isPack(mediaId) -> findPackByMediaId(mediaId) != null
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaCatalog.kt:82: RosaryMediaIds.isCrown(mediaId) -> findCrownByMediaId(mediaId) != null
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaIds.kt:5: object RosaryMediaIds {
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaLibraryService.kt:75: .setMediaId(RosaryMediaIds.root())
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaLibraryService.kt:100: RosaryMediaIds.isRoot(parentId) ||
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaLibraryService.kt:101: RosaryMediaIds.isPack(parentId)
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaLibraryService.kt:333: RosaryMediaIds.isRoot(parentId) -> {
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaLibraryService.kt:342: RosaryMediaIds.isPack(parentId) -> {
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaLibraryService.kt:356: if (RosaryMediaIds.isRoot(mediaId)) {
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaLibraryService.kt:358: .setMediaId(RosaryMediaIds.root())
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaLibraryService.kt:371: .setMediaId(RosaryMediaIds.pack(pack.id))
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaLibraryService.kt:450: if (RosaryMediaIds.isPack(mediaId)) {
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaLibraryService.kt:461: if (RosaryMediaIds.isCrown(mediaId)) {
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaLibraryService.kt:462: val ref = RosaryMediaIds.parseCrown(mediaId) ?: return null
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaLibraryService.kt:463: val parentPack = RosaryMediaIds.pack(ref.packId)
+app\src\main\java\com\cambria\rosarium\media\RosaryPlaybackGateway.kt:28: return RosaryMediaIds.root()
+
+===== MediaLibrarySession =====
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaLibraryService.kt:53: private var mediaLibrarySession: MediaLibrarySession? = null
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaLibraryService.kt:56: private val callback = object : MediaLibrarySession.Callback {
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaLibraryService.kt:70: session: MediaLibrarySession,
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaLibraryService.kt:89: session: MediaLibrarySession,
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaLibraryService.kt:114: session: MediaLibrarySession,
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaLibraryService.kt:183: mediaLibrarySession = MediaLibrarySession.Builder(
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaLibraryService.kt:218: override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? {
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaLibraryService.kt:219: return mediaLibrarySession
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaLibraryService.kt:224: mediaLibrarySession?.release()
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaLibraryService.kt:225: mediaLibrarySession = null
+
+===== MediaSession.Builder =====
+app\src\main\java\com\cambria\rosarium\player\RosaryPlaybackService.kt:91: mediaSession = MediaSession.Builder(this, PlayerController.requireExoPlayer())
+
+===== startForegroundService =====
+app\src\main\java\com\cambria\rosarium\MainActivity.kt:163: startForegroundService(intent)
+
+===== startService =====
+app\src\main\java\com\cambria\rosarium\MainActivity.kt:165: startService(intent)
+app\src\main\java\com\cambria\rosarium\MainActivity.kt:174: startService(intent)
+
+===== asset:/// =====
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaLibraryService.kt:386: .setUri("asset:///${entry.crown.audioTrack.assetPath}")
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaLibraryService.kt:419: .setUri("asset:///${node.crown.audioTrack.assetPath}")
+app\src\main\java\com\cambria\rosarium\player\RosaryAudioPlayer.kt:70: .setUri("asset:///${crownSet.audioTrack.assetPath}")
+

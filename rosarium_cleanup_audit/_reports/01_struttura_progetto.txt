@@ -1,0 +1,22 @@
+ROSARIUM - STRUTTURA PROGETTO
+Generato: 2026-07-22 14:05:40
+
+app\src\main\java\com\cambria\rosarium\audio\AudioAssetResolver.kt
+app\src\main\java\com\cambria\rosarium\core\RosaryCalendar.kt
+app\src\main\java\com\cambria\rosarium\core\RosaryModels.kt
+app\src\main\java\com\cambria\rosarium\data\AppStore.kt
+app\src\main\java\com\cambria\rosarium\data\SettingsStore.kt
+app\src\main\java\com\cambria\rosarium\MainActivity.kt
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaCatalog.kt
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaIds.kt
+app\src\main\java\com\cambria\rosarium\media\RosaryMediaLibraryService.kt
+app\src\main\java\com\cambria\rosarium\media\RosaryPlaybackGateway.kt
+app\src\main\java\com\cambria\rosarium\player\PlayerController.kt
+app\src\main\java\com\cambria\rosarium\player\RosaryAudioPlayer.kt
+app\src\main\java\com\cambria\rosarium\player\RosaryPlaybackService.kt
+app\src\main\java\com\cambria\rosarium\repository\RosaryRepository.kt
+app\src\main\java\com\cambria\rosarium\ui\ConfigurationScreen.kt
+app\src\main\java\com\cambria\rosarium\ui\MainScreen.kt
+app\src\main\java\com\cambria\rosarium\ui\theme\Color.kt
+app\src\main\java\com\cambria\rosarium\ui\theme\Theme.kt
+app\src\main\java\com\cambria\rosarium\viewmodel\MainViewModel.kt
