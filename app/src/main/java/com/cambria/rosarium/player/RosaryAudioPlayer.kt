@@ -1,10 +1,12 @@
 package com.cambria.rosarium.player
 
 import android.content.Context
+import android.util.Log
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import com.cambria.rosarium.core.CrownSet
@@ -12,6 +14,10 @@ import com.cambria.rosarium.core.CrownSet
 class RosaryAudioPlayer(
     context: Context
 ) {
+
+    companion object {
+        private const val TAG = "RosariumAudio"
+    }
 
     private var onPlaybackChangedListener: ((Boolean) -> Unit)? = null
 
@@ -28,6 +34,7 @@ class RosaryAudioPlayer(
 
             addListener(
                 object : Player.Listener {
+
                     override fun onIsPlayingChanged(isPlaying: Boolean) {
                         onPlaybackChangedListener?.invoke(isPlaying)
                     }
@@ -37,13 +44,28 @@ class RosaryAudioPlayer(
                             onPlaybackChangedListener?.invoke(false)
                         }
                     }
+
+                    override fun onPlayerError(error: PlaybackException) {
+                        Log.e(
+                            TAG,
+                            "Playback error: " +
+                                "code=${error.errorCode}, " +
+                                "name=${error.errorCodeName}, " +
+                                "message=${error.message}",
+                            error
+                        )
+
+                        onPlaybackChangedListener?.invoke(false)
+                    }
                 }
             )
         }
 
     private var currentCrownId: String? = null
 
-    fun setOnPlaybackChangedListener(listener: (Boolean) -> Unit) {
+    fun setOnPlaybackChangedListener(
+        listener: (Boolean) -> Unit
+    ) {
         onPlaybackChangedListener = listener
     }
 
@@ -92,7 +114,9 @@ class RosaryAudioPlayer(
     fun stop() {
         player.stop()
         player.clearMediaItems()
+
         currentCrownId = null
+
         onPlaybackChangedListener?.invoke(false)
     }
 

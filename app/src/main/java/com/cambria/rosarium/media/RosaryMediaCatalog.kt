@@ -1,18 +1,24 @@
 package com.cambria.rosarium.media
 
 import com.cambria.rosarium.core.CrownSet
+import com.cambria.rosarium.core.RosaryCalendar
 import com.cambria.rosarium.core.RosaryPack
+import java.time.LocalDate
 
 class RosaryMediaCatalog(
     private val packs: List<RosaryPack>
 ) {
 
-    fun rootId(): String = RosaryMediaIds.root()
+    fun rootId(): String {
+        return RosaryMediaIds.root()
+    }
 
-    fun rootEntry(): Node = Node.Root(
-        mediaId = RosaryMediaIds.root(),
-        title = "Rosarium"
-    )
+    fun rootEntry(): Node {
+        return Node.Root(
+            mediaId = RosaryMediaIds.root(),
+            title = "Rosarium"
+        )
+    }
 
     fun packEntries(): List<Node.Pack> {
         return packs.map { pack ->
@@ -26,11 +32,35 @@ class RosaryMediaCatalog(
     }
 
     fun crownEntries(packId: String): List<Node.Crown> {
-        val pack = findPackById(packId) ?: return emptyList()
+        val pack = findPackById(packId)
+            ?: return emptyList()
 
-        return pack.crowns.map { crown ->
+        val todayCrownType = RosaryCalendar.crownForDate(
+            LocalDate.now()
+        )
+
+        val todayCrown = pack.crowns.firstOrNull { crown ->
+            crown.type == todayCrownType
+        }
+
+        val otherCrowns = pack.crowns.filterNot { crown ->
+            crown.type == todayCrownType
+        }
+
+        val orderedCrowns = buildList {
+            if (todayCrown != null) {
+                add(todayCrown)
+            }
+
+            addAll(otherCrowns)
+        }
+
+        return orderedCrowns.map { crown ->
             Node.Crown(
-                mediaId = RosaryMediaIds.crown(pack.id, crown.type),
+                mediaId = RosaryMediaIds.crown(
+                    packId = pack.id,
+                    crownType = crown.type
+                ),
                 packId = pack.id,
                 title = crown.title,
                 subtitle = pack.name,
@@ -41,32 +71,52 @@ class RosaryMediaCatalog(
 
     fun childrenOf(mediaId: String): List<Node> {
         return when {
-            RosaryMediaIds.isRoot(mediaId) -> packEntries()
+            RosaryMediaIds.isRoot(mediaId) -> {
+                packEntries()
+            }
+
             RosaryMediaIds.isPack(mediaId) -> {
-                val packId = RosaryMediaIds.parsePackId(mediaId) ?: return emptyList()
+                val packId = RosaryMediaIds.parsePackId(mediaId)
+                    ?: return emptyList()
+
                 crownEntries(packId)
             }
-            else -> emptyList()
+
+            else -> {
+                emptyList()
+            }
         }
     }
 
     fun findPackByMediaId(mediaId: String): RosaryPack? {
-        val packId = RosaryMediaIds.parsePackId(mediaId) ?: return null
+        val packId = RosaryMediaIds.parsePackId(mediaId)
+            ?: return null
+
         return findPackById(packId)
     }
 
     fun findPackById(packId: String): RosaryPack? {
-        return packs.firstOrNull { it.id == packId }
+        return packs.firstOrNull { pack ->
+            pack.id == packId
+        }
     }
 
     fun findCrownByMediaId(mediaId: String): CrownSet? {
         return findCrownEntryByMediaId(mediaId)?.crown
     }
 
-    fun findCrownEntryByMediaId(mediaId: String): CrownEntry? {
-        val ref = RosaryMediaIds.parseCrown(mediaId) ?: return null
-        val pack = findPackById(ref.packId) ?: return null
-        val crown = pack.crowns.firstOrNull { it.type == ref.crownType } ?: return null
+    fun findCrownEntryByMediaId(
+        mediaId: String
+    ): CrownEntry? {
+        val reference = RosaryMediaIds.parseCrown(mediaId)
+            ?: return null
+
+        val pack = findPackById(reference.packId)
+            ?: return null
+
+        val crown = pack.crowns.firstOrNull { item ->
+            item.type == reference.crownType
+        } ?: return null
 
         return CrownEntry(
             mediaId = mediaId,
@@ -77,10 +127,21 @@ class RosaryMediaCatalog(
 
     fun contains(mediaId: String): Boolean {
         return when {
-            RosaryMediaIds.isRoot(mediaId) -> true
-            RosaryMediaIds.isPack(mediaId) -> findPackByMediaId(mediaId) != null
-            RosaryMediaIds.isCrown(mediaId) -> findCrownByMediaId(mediaId) != null
-            else -> false
+            RosaryMediaIds.isRoot(mediaId) -> {
+                true
+            }
+
+            RosaryMediaIds.isPack(mediaId) -> {
+                findPackByMediaId(mediaId) != null
+            }
+
+            RosaryMediaIds.isCrown(mediaId) -> {
+                findCrownByMediaId(mediaId) != null
+            }
+
+            else -> {
+                false
+            }
         }
     }
 
@@ -91,6 +152,7 @@ class RosaryMediaCatalog(
     )
 
     sealed class Node {
+
         abstract val mediaId: String
         abstract val title: String
 

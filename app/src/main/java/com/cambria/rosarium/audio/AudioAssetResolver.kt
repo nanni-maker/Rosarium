@@ -6,13 +6,33 @@ object AudioAssetResolver {
 
     private const val BASE_PATH = "audio"
 
-    fun buildAssetPath(packId: String, crownType: CrownType): String {
-        return "$BASE_PATH/${packId}_${crownType.fileSuffix()}.mp3"
+    fun buildAssetPath(
+        packId: String,
+        crownType: CrownType
+    ): String {
+        require(packId.isNotBlank()) {
+            "packId must not be blank"
+        }
+
+        return "$BASE_PATH/${buildFileName(packId, crownType)}"
     }
 
-    private fun CrownType.fileSuffix(): String {
-        return when (this) {
-            CrownType.JOYFUL -> "gioiosi"
+    fun buildFileName(
+        packId: String,
+        crownType: CrownType
+    ): String {
+        require(packId.isNotBlank()) {
+            "packId must not be blank"
+        }
+
+        return "${packId}_${physicalFileSuffix(crownType)}.mp3"
+    }
+
+    private fun physicalFileSuffix(
+        crownType: CrownType
+    ): String {
+        return when (crownType) {
+            CrownType.JOYFUL -> "gaudiosi"
             CrownType.SORROWFUL -> "dolorosi"
             CrownType.GLORIOUS -> "gloriosi"
             CrownType.LUMINOUS -> "luminosi"
