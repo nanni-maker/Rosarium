@@ -5,6 +5,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import androidx.annotation.OptIn
@@ -20,6 +21,7 @@ import androidx.media3.session.MediaSession.MediaItemsWithStartPosition
 import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionResult
 import com.cambria.rosarium.R
+import com.cambria.rosarium.core.CrownType
 import com.cambria.rosarium.data.AppStore
 import com.cambria.rosarium.player.PlayerController
 import com.cambria.rosarium.repository.RosaryRepository
@@ -603,11 +605,37 @@ class RosaryMediaLibraryService : MediaLibraryService() {
                     .setTitle(node.title)
                     .setSubtitle(node.subtitle)
                     .setArtist(node.subtitle)
+                    .setArtworkUri(
+                        artworkUri(node.crown.type)
+                    )
                     .setIsBrowsable(false)
                     .setIsPlayable(true)
                     .build()
             )
             .build()
+    }
+
+    private fun artworkUri(
+        crownType: CrownType
+    ): Uri {
+        val resourceId =
+            when (crownType) {
+                CrownType.JOYFUL ->
+                    R.drawable.rosarium_artwork_gaudiosi
+
+                CrownType.LUMINOUS ->
+                    R.drawable.rosarium_artwork_luminosi
+
+                CrownType.SORROWFUL ->
+                    R.drawable.rosarium_artwork_dolorosi
+
+                CrownType.GLORIOUS ->
+                    R.drawable.rosarium_artwork_gloriosi
+            }
+
+        return Uri.parse(
+            "android.resource://$packageName/$resourceId"
+        )
     }
 
     private fun resolveMediaItems(
