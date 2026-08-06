@@ -5,9 +5,35 @@ import kotlin.random.Random
 class ArtworkSession(
     private val artworkPaths: List<String>,
     private val random: Random,
-    private val minimumIntervalMs: Long = 5 * 60 * 1000L,
-    private val maximumIntervalMs: Long = 6 * 60 * 1000L
+    private val minimumIntervalMs: Long =
+        if (DEBUG_ARTWORK_TIMING) {
+            DEBUG_MINIMUM_INTERVAL_MS
+        } else {
+            RELEASE_MINIMUM_INTERVAL_MS
+        },
+    private val maximumIntervalMs: Long =
+        if (DEBUG_ARTWORK_TIMING) {
+            DEBUG_MAXIMUM_INTERVAL_MS
+        } else {
+            RELEASE_MAXIMUM_INTERVAL_MS
+        }
 ) {
+
+    companion object {
+        private const val DEBUG_ARTWORK_TIMING = false
+
+        private const val DEBUG_MINIMUM_INTERVAL_MS =
+            20_000L
+
+        private const val DEBUG_MAXIMUM_INTERVAL_MS =
+            30_000L
+
+        private const val RELEASE_MINIMUM_INTERVAL_MS =
+            4 * 60 * 1000L
+
+        private const val RELEASE_MAXIMUM_INTERVAL_MS =
+            6 * 60 * 1000L
+    }
 
     init {
         require(artworkPaths.isNotEmpty()) {
@@ -19,7 +45,7 @@ class ArtworkSession(
         }
 
         require(maximumIntervalMs >= minimumIntervalMs) {
-            "maximumIntervalMs must be >= minimumIntervalMs"
+            "maximumIntervalMs must be greater than or equal to minimumIntervalMs"
         }
     }
 
@@ -45,7 +71,9 @@ class ArtworkSession(
             currentIndex =
                 (currentIndex + 1) % artworkPaths.size
 
-            nextChangePositionMs += nextIntervalMs()
+            nextChangePositionMs +=
+                nextIntervalMs()
+
             changed = true
         }
 
