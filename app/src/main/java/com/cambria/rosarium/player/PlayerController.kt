@@ -1,9 +1,11 @@
 package com.cambria.rosarium.player
 
 import android.content.Context
+import androidx.annotation.OptIn
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import com.cambria.rosarium.artwork.ArtworkCatalog
 import com.cambria.rosarium.artwork.ArtworkSession
@@ -38,6 +40,7 @@ object PlayerController {
     private val _isPlaying = MutableStateFlow(false)
     val isPlaying: StateFlow<Boolean> = _isPlaying
 
+    @OptIn(UnstableApi::class)
     fun initialize(context: Context) {
         if (initialized) return
 
@@ -49,6 +52,10 @@ object PlayerController {
         )
 
         player = RosaryAudioPlayer(appContext).also { rosaryPlayer ->
+
+            rosaryPlayer.exoPlayer()
+                .setPauseAtEndOfMediaItems(true)
+
             rosaryPlayer.setOnPlaybackChangedListener { playing ->
                 _isPlaying.value = playing
             }
